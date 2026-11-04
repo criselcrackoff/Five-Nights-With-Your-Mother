@@ -1,4 +1,5 @@
 from data.sounds import *
+from scripts.reset import ResetScript
 import time
 
 def night_completed_main(game):
@@ -18,3 +19,9 @@ def night_completed_main(game):
     bar_thing.set_x(x)
     if bar_thing.get_x() >= 0:
         bar_thing.set_x(-1280)
+
+    if game.timer >= 120 or game.mouse_clicked:
+        reset = game.get_script(ResetScript)
+
+        if reset:
+            reset.reset(2)
