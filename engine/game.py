@@ -135,16 +135,16 @@ class Game:
         # Fonts
         # -------------------------
 
-        self.FONT_SIZE = [50, 40, 35, 30, 25, 20, 15, 10]
-
-        self.CLOCK = self.FONT_SIZE[0]
-        self.H1 = self.FONT_SIZE[1]
-        self.H2 = self.FONT_SIZE[2]
-        self.H3 = self.FONT_SIZE[3]
-        self.H4 = self.FONT_SIZE[4]
-        self.H5 = self.FONT_SIZE[5]
-        self.H6 = self.FONT_SIZE[7]
-        self.P = self.FONT_SIZE[6]
+        self.FONT_SIZE = [80, 50, 40, 35, 30, 25, 20, 15, 10]
+        self.SCORING = self.FONT_SIZE[0]
+        self.CLOCK = self.FONT_SIZE[1]
+        self.H1 = self.FONT_SIZE[2]
+        self.H2 = self.FONT_SIZE[3]
+        self.H3 = self.FONT_SIZE[4]
+        self.H4 = self.FONT_SIZE[5]
+        self.H5 = self.FONT_SIZE[6]
+        self.H6 = self.FONT_SIZE[8]
+        self.P = self.FONT_SIZE[7]
 
         # -------------------------
         # Clock
@@ -1000,7 +1000,7 @@ class Game:
         ]
 
         self.NIGHTCOMPLETED_TEXTS = [
-            Text(0,"0", self.H1, "white", 255, False, 20, 660)
+            Text(0,"0", self.SCORING, "white", 255, False, self.WIDTH - 660, 360, font="consolas")
         ]
 
         #
@@ -1198,10 +1198,10 @@ class Game:
 
     def update_ingame(self):
         ingame_main(self)
-
-        self.maurello.update(self.delta_time)
-        self.furry.update(self.delta_time)
-        self.teddy.update(self.delta_time)
+        if not self.NIGHT_FINISHING:
+            self.maurello.update(self.delta_time)
+            self.furry.update(self.delta_time)
+            self.teddy.update(self.delta_time)
 
     def update(self):
 
