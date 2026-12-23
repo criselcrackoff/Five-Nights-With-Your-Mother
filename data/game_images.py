@@ -825,7 +825,7 @@ IMAGES = {
         {
             "type":"image",
             "id": "bar_thingy",
-            "path": "./assets/sprites/UCN6AM/1fantastic_bar.png",
+            "path": "./assets/sprites/UCN6AM/0great_job_bar.png",
             "alpha": 255,
             "x": -1280,
             "y": 200,
@@ -837,7 +837,7 @@ IMAGES = {
         {
             "type":"image",
             "id": "wording",
-            "path": "./assets/sprites/UCN6AM/1fantastic.png",
+            "path": "./assets/sprites/UCN6AM/0great_job.png",
             "alpha": 255,
             "x": 0,
             "y": 200,

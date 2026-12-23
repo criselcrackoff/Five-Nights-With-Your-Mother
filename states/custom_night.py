@@ -2,6 +2,16 @@
 import time
 import pygame
 
+from engine.score import calculate_score, get_highscore, center_text
+
+
+# La barra lateral derecha ocupa como maximo 244px. El puntaje queda
+# fuera de ella y el High Score es su espejo en la izquierda.
+SIDEBAR_WIDTH = 244
+SCORE_MARGIN = 110
+HIGHSCORE_CENTER_X = SCORE_MARGIN
+SCORE_CENTER_X = 1280 - SIDEBAR_WIDTH - SCORE_MARGIN
+
 
 # ==========================================================
 # CUSTOM NIGHT MAIN
@@ -51,6 +61,12 @@ def custom_night_main(game):
                     text.set_text(f"Night: XXL")
 
     # ======================================================
+    # PUNTAJE
+    # ======================================================
+
+    update_score_texts(game)
+
+    # ======================================================
     # SETTINGS
     # ======================================================
 
@@ -87,6 +103,33 @@ def custom_night_main(game):
 
                 if text.get_id() == 7:
                     text.set_trigeable(True)
+
+
+# ==========================================================
+# PUNTAJE
+# ==========================================================
+
+def update_score_texts(game):
+
+    # id: (contenido o None si es estatico, centro en x)
+    score_texts = {
+        20: (None, SCORE_CENTER_X),
+        21: (calculate_score(game), SCORE_CENTER_X),
+        22: (None, HIGHSCORE_CENTER_X),
+        23: (get_highscore(), HIGHSCORE_CENTER_X)
+    }
+
+    for text in game.texts:
+
+        if text.get_id() not in score_texts:
+            continue
+
+        value, center_x = score_texts[text.get_id()]
+
+        if value is not None:
+            text.set_text(str(value))
+
+        center_text(text, center_x)
 
 
 # ==========================================================
@@ -255,6 +298,9 @@ def add_all_ai(game, amount):
 def custom_night_start_game(game):
 
     print("Start Game")
+
+    # Puntaje de la noche que se va a jugar
+    game.score = calculate_score(game)
 
     game.menu_start_time = time.time()
 

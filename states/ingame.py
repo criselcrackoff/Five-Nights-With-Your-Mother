@@ -1,4 +1,5 @@
 from data.sounds import *
+from engine.score import RANKS, get_rank, calculate_energy_bonus
 
 
 def update_hour_text(game):
@@ -28,11 +29,25 @@ def finish_night(game):
 
     game.NIGHT_FINISHING = True
     game.INGAME_FADE_SPEED = 125
-    if game.INGAME_FADE_ALPHA >= 1 and game.INGAME_FADE_ALPHA <= 5:
+    # Se ejecuta una sola vez al terminar la noche
+    if not game.night_ended:
+        game.night_ended = True
+
+        # Leer la energia antes de eliminar los scripts
+        game.bonus = calculate_energy_bonus(
+            game.power.power if game.power else 0
+        )
+
         game.timer = 0
         game.scripts = []
-        game.mixer.stop_all()                                                       
-        game.mixer.play(Night_Completed_Funfair,volume=0.3,channel=game.CHANNEL_SFX)
+        game.mixer.stop_all()
+
+        # La cancion depende de la meta del puntaje total
+        game.mixer.play(
+            RANKS[get_rank(game.score + game.bonus)][2],
+            volume=0.3,
+            channel=game.CHANNEL_SCORE
+        )
     game.INGAME_FADE_ALPHA = min(
         255,
         game.INGAME_FADE_ALPHA +
@@ -86,10 +101,10 @@ def ingame_main(game):
     # AVANZAR HORA
     # ==========================================================
 
-    if game.night_timer >= 1:
+    if game.night_timer >= 75:
 
         game.hour += 1
-        game.night_timer -= 2
+        game.night_timer -= 75.2
 
         update_hour_text(game)
 

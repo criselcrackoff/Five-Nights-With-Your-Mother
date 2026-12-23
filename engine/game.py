@@ -10,6 +10,7 @@ from engine.animation import Animation
 from engine.text import Text
 
 from save.save import *
+from engine.score import RANKS
 
 from engine.richpresense import RichPresense
 from engine.animatronic import Animatronic
@@ -20,7 +21,7 @@ from states.custom_night import (custom_night_main,custom_night_handle_event,cus
 from states.load_night import load_night_main
 from states.ingame import ingame_main
 from states.gameover import gameover_main
-from states.nightcompleted import night_completed_main
+from states.nightcompleted import (night_completed_main,night_completed_handle_event)
 
 from scripts.power import PowerScript
 from scripts.cameras import CameraScript
@@ -130,6 +131,8 @@ class Game:
         self.CHANNEL_DOOR = list(range(11, 18))
         self.CHANNEL_SFX = list(range(19, 35))
         self.CHANNEL_VOICE = {}
+        self.CHANNEL_SCORE = 35
+        self.CHANNEL_SCORE_END = 36
 
         # -------------------------
         # Fonts
@@ -219,6 +222,11 @@ class Game:
         self.night_type = 1
         self.NIGHT_FINISHING = False
         self.officetype = "Compact"
+
+        self.score = 0
+        self.bonus = 0
+        self.night_ended = False
+        self.score_count = None
 
         self.LEFT_DOOR = "Open"
         self.RIGHT_DOOR = "Open"
@@ -913,6 +921,13 @@ class Game:
         )
 
         #
+        # Audios del puntaje (evita el corte al reproducirlos)
+        #
+
+        for _, _, song, end_sound in RANKS:
+            self.mixer.preload(song, end_sound)
+
+        #
         # Tips
         #
 
@@ -971,6 +986,10 @@ class Game:
             Text(12, "XL",self.H4, "white", 255, True,-1020, 525, "Config"),
             Text(13, "XXL",self.H4, "white", 255, True,-1020, 565, "Config"),
             Text(14, "Night: Normal",self.H4, "white", 255, False,820, 680,"2ndlayered"),
+            Text(20, "Score", self.H3, "white", 255, False, 0, 75, "2ndlayered"),
+            Text(21, "0", self.H1, "white", 255, False, 0, 110, "2ndlayered"),
+            Text(22, "High Score", self.H3, "white", 255, False, 0, 75, "2ndlayered"),
+            Text(23, str(get_fromSave("progress.highscore")), self.H1, "white", 255, False, 0, 110, "2ndlayered"),
             Text(101, str(self.maurello.get_name()), self.H3, "white", 255, False, 90 ,202,"layered"),
             Text(111, str(self.maurello.get_ai()), self.H1, "white", 255, False, 148 ,365,"layered"),
             Text(102, str(self.furry.get_name()), self.H3, "white", 255, False, 295 ,202,"layered"),
@@ -1000,7 +1019,10 @@ class Game:
         ]
 
         self.NIGHTCOMPLETED_TEXTS = [
-            Text(0,"0", self.SCORING, "white", 255, False, self.WIDTH - 660, 360, font="consolas")
+            Text(0,"0", self.SCORING, "white", 255, False, 620, 400, "Score", font="consolas"),
+            Text(1,"Press S to skip", self.H4, "white", 0, False, 540, 650, "Skip", font="consolas"),
+            Text(2,"+ 0", self.CLOCK, "white", 0, False, 760, 415, "Bonus", font="consolas"),
+            Text(3,"Bonus", self.H4, "white", 0, False, 760, 472, "BonusLabel", font="consolas")
         ]
 
         #
@@ -1068,6 +1090,9 @@ class Game:
 
             if self.SUBGAMESTATE == "CustomNight":
                 custom_night_handle_event(self, event)            
+
+            elif self.SUBGAMESTATE == "NightCompleted":
+                night_completed_handle_event(self, event)
 
             #
             # Click izquierdo
