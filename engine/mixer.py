@@ -1,3 +1,4 @@
+import time
 import pygame
 
 
@@ -8,6 +9,7 @@ class MixerMusic:
         self.channel_count = channels
         self.channels = {}
         self.sounds = {}
+        self.end_times = {}
         self.enabled = False
 
     def connect(self):
@@ -45,6 +47,17 @@ class MixerMusic:
 
         return self.sounds[src]
 
+    def preload(self, *sources: str):
+        """Decodifica los audios antes de necesitarlos."""
+
+        for src in sources:
+
+            try:
+                self._get_sound(src)
+
+            except pygame.error as e:
+                print(f"[Mixer] Preload failed: {e}")
+
     def _find_free_channel(self, channels, force=True):
 
         for channel in channels:
@@ -65,7 +78,8 @@ class MixerMusic:
         volume: float = 1.0,
         channel: int | list = 0,
         looping: bool = False,
-        force: bool = True
+        force: bool = True,
+        fade_ms: int = 0
     ):
 
         if not self.enabled:
@@ -92,7 +106,13 @@ class MixerMusic:
             loops = -1 if looping else 0
 
             ch.set_volume(volume)
-            ch.play(sound, loops=loops)
+            ch.play(sound, loops=loops, fade_ms=fade_ms)
+
+            # Guardar cuando terminara, para saber cuanto le queda
+            if isinstance(channel, int):
+                self.end_times[channel] = (
+                    time.monotonic() + sound.get_length()
+                )
 
         except pygame.error as e:
 
@@ -158,6 +178,20 @@ class MixerMusic:
 
         return self._get_channel(channel).get_volume()
 
+    def remaining(
+        self,
+        channel: int
+    ):
+        """Segundos que le quedan a un audio sin loop."""
+
+        if not self.is_playing(channel):
+            return 0.0
+
+        return max(
+            0.0,
+            self.end_times.get(channel, 0.0) - time.monotonic()
+        )
+
     def pause(
         self,
         channel: int
@@ -210,7 +244,8 @@ class MixerMusic:
         new_song: str,
         volume: float = 1.0,
         looping: bool = True,
-        fade_ms: int = 1000
+        fade_ms: int = 1000,
+        fade_in_ms: int = 0
     ):
 
         if not self.enabled:
@@ -220,7 +255,8 @@ class MixerMusic:
             new_song,
             volume,
             new_channel,
-            looping
+            looping,
+            fade_ms=fade_in_ms
         )
 
         self.stop(
