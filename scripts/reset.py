@@ -442,6 +442,22 @@ class ResetScript(Script):
             )
 
         # -----------------------------------------------------
+        # PUNTAJE
+        # -----------------------------------------------------
+
+        if game.CHANNEL_SCORE not in self.audio_channels:
+
+            self.audio_channels.append(
+                game.CHANNEL_SCORE
+            )
+
+        if game.CHANNEL_SCORE_END not in self.audio_channels:
+
+            self.audio_channels.append(
+                game.CHANNEL_SCORE_END
+            )
+
+        # -----------------------------------------------------
         # SFX
         # -----------------------------------------------------
 
@@ -791,6 +807,11 @@ class ResetScript(Script):
         game.night_type = 1
 
         game.officetype = "Compact"
+
+        game.score = 0
+        game.bonus = 0
+        game.night_ended = False
+        game.score_count = None
 
         self.NIGHT_FINISHING = False
 
