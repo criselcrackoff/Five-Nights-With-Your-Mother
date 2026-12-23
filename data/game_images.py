@@ -55,7 +55,7 @@ IMAGES = {
         {
             "type":"image",
             "id": "0",
-            "path": "./assets/sprites/intro/game_made_by.png",
+            "path": "./assets/sprites/Intro/game_made_by.png",
             "alpha": 0,
             "x": 0,
             "y": 0,
